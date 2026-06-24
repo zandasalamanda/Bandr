@@ -1,0 +1,18 @@
+{
+  "name": "Bandr — Money moves made for you",
+  "short_name": "Bandr",
+  "description": "Safe, realistic ways for teens (12–18) to earn, with the launch plan built for you.",
+  "start_url": "/",
+  "display": "standalone",
+  "background_color": "#0b0a1f",
+  "theme_color": "#0b0a1f",
+  "orientation": "portrait",
+  "icons": [
+    {
+      "src": "/bandr-icon.svg",
+      "sizes": "any",
+      "type": "image/svg+xml",
+      "purpose": "any maskable"
+    }
+  ]
+}
