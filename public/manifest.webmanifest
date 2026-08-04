@@ -4,15 +4,21 @@
   "description": "Safe, realistic ways for teens (12–18) to earn, with the launch plan built for you.",
   "start_url": "/",
   "display": "standalone",
-  "background_color": "#0b0a1f",
-  "theme_color": "#0b0a1f",
+  "background_color": "#0E1412",
+  "theme_color": "#0E1412",
   "orientation": "portrait",
   "icons": [
     {
       "src": "/bandr-icon.svg",
       "sizes": "any",
       "type": "image/svg+xml",
-      "purpose": "any maskable"
+      "purpose": "any"
+    },
+    {
+      "src": "/bandr-icon-maskable.svg",
+      "sizes": "any",
+      "type": "image/svg+xml",
+      "purpose": "maskable"
     }
   ]
 }

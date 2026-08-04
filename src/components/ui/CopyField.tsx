@@ -32,32 +32,31 @@ export function CopyField({ label, text, block }: CopyFieldProps) {
     window.setTimeout(() => setCopied(false), 1400)
   }
 
+  const button = (
+    <button
+      type="button"
+      onClick={copy}
+      className="pill h-8 gap-1.5 border border-ink-300 bg-surface px-3 text-label font-semibold text-ink-700 hover:border-ink-400 hover:bg-ink-100 active:bg-ink-200"
+    >
+      {copied ? <CheckIcon size={14} className="text-brand-600" /> : <CopyIcon size={14} />}
+      {copied ? 'Copied' : 'Copy'}
+    </button>
+  )
+
   return (
-    <div className="rounded-xl2 border border-ink-900/10 bg-cream/70 p-3">
+    <div className="rounded-md border border-ink-200 bg-sunken/60 p-3">
       {label && (
-        <div className="mb-1 flex items-center justify-between">
-          <span className="text-xs font-bold uppercase tracking-wide text-ink-700/60">{label}</span>
-          <button
-            onClick={copy}
-            className="pill h-7 gap-1 bg-grape-500/10 px-2.5 text-xs font-semibold text-grape-500"
-          >
-            {copied ? <CheckIcon size={14} /> : <CopyIcon size={14} />}
-            {copied ? 'Copied' : 'Copy'}
-          </button>
+        <div className="mb-2 flex items-center justify-between gap-3">
+          <span className="eyebrow">{label}</span>
+          {button}
         </div>
       )}
-      <p className={`text-ink-900 ${block ? 'text-sm leading-relaxed whitespace-pre-line' : 'text-sm'}`}>
-        {text}
-      </p>
-      {!label && (
-        <button
-          onClick={copy}
-          className="mt-2 pill h-7 gap-1 bg-grape-500/10 px-2.5 text-xs font-semibold text-grape-500"
-        >
-          {copied ? <CheckIcon size={14} /> : <CopyIcon size={14} />}
-          {copied ? 'Copied' : 'Copy'}
-        </button>
-      )}
+      <p className={`text-ink-800 ${block ? 'whitespace-pre-line text-sm' : 'text-sm'}`}>{text}</p>
+      {!label && <div className="mt-2.5">{button}</div>}
+      {/* announce the copy result without moving focus */}
+      <span aria-live="polite" className="sr-only">
+        {copied ? 'Copied to clipboard' : ''}
+      </span>
     </div>
   )
 }

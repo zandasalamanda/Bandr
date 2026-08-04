@@ -2,14 +2,23 @@ import { useEffect, useMemo, useState, type ReactNode } from 'react'
 import { useNavigate, useParams } from 'react-router-dom'
 import { PlainScreen } from '../components/Layout'
 import { Button } from '../components/ui/Button'
-import { Chip } from '../components/ui/Badge'
 import { CopyField } from '../components/ui/CopyField'
 import { SafetyBox } from '../components/SafetyBox'
-import { ChevronLeft, SparkleIcon, CheckIcon, PlusIcon, CoinIcon } from '../components/icons'
+import { ChevronLeft, CheckIcon, PlusIcon, ChevronRight } from '../components/icons'
 import { MOVE_BY_ID, MOVES } from '../data/moves'
 import { useApp } from '../context/AppContext'
 import { generateKit } from '../lib/kit'
 import { topMoves } from '../lib/recommend'
+
+/** The build steps shown while the kit is assembled. */
+const BUILD_STEPS = [
+  'Reading your profile',
+  'Writing your pitch',
+  'Setting your prices',
+  'Drafting flyer & social copy',
+  'Running the safety check',
+]
+const STEP_MS = 260
 
 export function LaunchKit() {
   const { id } = useParams()
@@ -28,12 +37,16 @@ export function LaunchKit() {
 
   const move = resolvedId ? MOVE_BY_ID[resolvedId] : undefined
 
-  // "Generating" shimmer for the we-do-the-work moment
-  const [ready, setReady] = useState(false)
+  // Build progress drives the loading state.
+  const [step, setStep] = useState(0)
+  const ready = step >= BUILD_STEPS.length
+
   useEffect(() => {
-    setReady(false)
-    const t = window.setTimeout(() => setReady(true), 850)
-    return () => window.clearTimeout(t)
+    setStep(0)
+    const timers = BUILD_STEPS.map((_, i) =>
+      window.setTimeout(() => setStep(i + 1), (i + 1) * STEP_MS),
+    )
+    return () => timers.forEach(window.clearTimeout)
   }, [resolvedId])
 
   useEffect(() => {
@@ -43,27 +56,32 @@ export function LaunchKit() {
 
   if (!profile) return null
 
-  // No move chosen → show a friendly picker.
+  // No move chosen → a picker.
   if (!move) {
     return (
       <PlainScreen>
         <KitHeader onBack={() => navigate('/home')} />
         <div className="px-5 py-6">
-          <h1 className="text-2xl font-extrabold text-ink-900">Build a Launch Kit</h1>
-          <p className="mt-1 text-sm text-ink-700/70">Pick a move and Bandr builds the whole kit.</p>
-          <div className="mt-4 space-y-2">
+          <h1 className="font-display text-display font-bold text-ink-900">Build a Launch Kit</h1>
+          <p className="mt-1.5 text-sm text-ink-500">
+            Pick a move and Bandr writes the pitch, prices, flyer and safety check.
+          </p>
+          <ul className="mt-5 space-y-2">
             {MOVES.slice(0, 8).map((m) => (
-              <button
-                key={m.id}
-                onClick={() => navigate(`/kit/${m.id}`)}
-                className="flex w-full items-center gap-3 rounded-xl3 bg-paper p-3.5 text-left shadow-soft active:scale-[0.98]"
-              >
-                <span className="text-2xl">{m.emoji}</span>
-                <span className="flex-1 font-bold text-ink-900">{m.title}</span>
-                <SparkleIcon size={18} className="text-grape-500" />
-              </button>
+              <li key={m.id}>
+                <button
+                  onClick={() => navigate(`/kit/${m.id}`)}
+                  className="flex w-full items-center gap-3 rounded-md border border-ink-200 bg-surface p-3.5 text-left transition-colors duration-fast hover:border-ink-300 hover:bg-ink-100 active:bg-ink-200"
+                >
+                  <span className="text-title leading-none" aria-hidden>
+                    {m.emoji}
+                  </span>
+                  <span className="flex-1 text-sm font-semibold text-ink-900">{m.title}</span>
+                  <ChevronRight size={18} className="shrink-0 text-ink-400" aria-hidden />
+                </button>
+              </li>
             ))}
-          </div>
+          </ul>
         </div>
       </PlainScreen>
     )
@@ -77,20 +95,18 @@ export function LaunchKit() {
       <KitHeader onBack={() => navigate(-1)} />
 
       {!ready ? (
-        <GeneratingState title={move.title} emoji={move.emoji} />
+        <BuildingState title={move.title} emoji={move.emoji} step={step} />
       ) : (
-        <div className="space-y-5 px-5 pb-6 pt-2 animate-fade-in">
+        <div className="animate-fade-in space-y-7 px-5 pb-8 pt-3">
           {/* kit hero */}
-          <div className="rounded-xl3 bg-night-grad p-5 text-white shadow-card">
-            <div className="flex items-center gap-2 text-lime-400">
-              <SparkleIcon size={18} />
-              <span className="text-xs font-bold uppercase tracking-wide">Launch kit ready</span>
-            </div>
-            <p className="mt-1 text-sm text-white/70">for {move.emoji} {move.title}</p>
-            <h1 className="mt-2 text-[28px] font-extrabold leading-tight">{kit.serviceName}</h1>
-            <p className="mt-2 text-[15px] text-white/85">{kit.pitch}</p>
-            <p className="mt-3 text-[11px] text-white/45">
-              ⚙️ Built from Bandr templates · ready to plug into AI generation later
+          <div className="rounded-lg bg-ink-900 p-5 text-white">
+            <p className="text-micro font-semibold uppercase text-brand-300">Launch kit ready</p>
+            <h1 className="mt-2 font-display text-display font-bold leading-tight">
+              {kit.serviceName}
+            </h1>
+            <p className="mt-2 text-base text-ink-100">{kit.pitch}</p>
+            <p className="mt-4 border-t border-white/10 pt-3 text-label text-ink-400">
+              For {move.emoji} {move.title} · built from Bandr templates
             </p>
           </div>
 
@@ -120,9 +136,12 @@ export function LaunchKit() {
           <KitBlock n={6} title="Price menu">
             <div className="flex flex-wrap gap-2">
               {kit.priceMenu.map((p, i) => (
-                <Chip key={i} tone="lime">
+                <span
+                  key={i}
+                  className="chip border border-brand-200 bg-brand-50 font-semibold tabular text-brand-700"
+                >
                   {p}
-                </Chip>
+                </span>
               ))}
             </div>
           </KitBlock>
@@ -136,10 +155,10 @@ export function LaunchKit() {
           </KitBlock>
 
           <KitBlock n={9} title="Your first 3 actions">
-            <ol className="space-y-2">
+            <ol className="space-y-3">
               {kit.firstThreeActions.map((a, i) => (
                 <li key={i} className="flex gap-3">
-                  <span className="grid h-7 w-7 shrink-0 place-items-center rounded-full bg-grape-grad text-sm font-bold text-white">
+                  <span className="grid h-6 w-6 shrink-0 place-items-center rounded-full bg-ink-100 font-display text-label font-semibold tabular text-ink-700">
                     {i + 1}
                   </span>
                   <span className="pt-0.5 text-sm text-ink-800">{a}</span>
@@ -147,13 +166,13 @@ export function LaunchKit() {
               ))}
             </ol>
             <Button
-              variant="lime"
+              variant={t?.pitchSent ? 'secondary' : 'primary'}
               full
-              className="mt-3"
-              leftIcon={<CheckIcon size={18} />}
+              className={`mt-4 ${t?.pitchSent ? '!border-brand-600 !bg-brand-100 !text-brand-700' : ''}`}
+              leftIcon={t?.pitchSent ? <CheckIcon size={16} aria-hidden /> : undefined}
               onClick={() => markPitchSent(move.id)}
             >
-              {t?.pitchSent ? 'Pitch marked as sent ✓' : 'I sent my first pitch'}
+              {t?.pitchSent ? 'First pitch sent' : 'I sent my first pitch'}
             </Button>
           </KitBlock>
 
@@ -161,7 +180,6 @@ export function LaunchKit() {
             <CopyField text={kit.followUpMessage} block />
           </KitBlock>
 
-          {/* earning tracker */}
           <KitBlock n={11} title="Earning tracker">
             <EarningTracker
               moveId={move.id}
@@ -170,8 +188,14 @@ export function LaunchKit() {
             />
           </KitBlock>
 
-          <Button variant="primary" full onClick={() => navigate('/progress')}>
-            Track this in Progress →
+          <Button
+            variant="primary"
+            full
+            size="lg"
+            rightIcon={<ChevronRight size={18} aria-hidden />}
+            onClick={() => navigate('/progress')}
+          >
+            Track this in Progress
           </Button>
         </div>
       )}
@@ -181,46 +205,109 @@ export function LaunchKit() {
 
 function KitHeader({ onBack }: { onBack: () => void }) {
   return (
-    <header className="pt-safe sticky top-0 z-20 bg-cream/85 px-5 pb-2 backdrop-blur-xl">
-      <div className="flex items-center gap-3 pt-3">
+    <header className="pt-safe sticky top-0 z-20 border-b border-ink-200/70 bg-paper/85 px-5 pb-3 backdrop-blur-xl">
+      <div className="flex items-center gap-3 pt-2">
         <button
           onClick={onBack}
-          className="grid h-9 w-9 place-items-center rounded-full bg-paper text-ink-700 shadow-soft"
+          className="grid h-9 w-9 place-items-center rounded-full border border-ink-200 bg-surface text-ink-700 transition-colors duration-fast hover:bg-ink-100"
           aria-label="Back"
         >
-          <ChevronLeft size={20} />
+          <ChevronLeft size={20} aria-hidden />
         </button>
-        <h2 className="text-lg font-extrabold text-ink-900">Launch Kit</h2>
+        <h2 className="font-display text-subtitle font-semibold text-ink-900">Launch Kit</h2>
       </div>
     </header>
   )
 }
 
-function GeneratingState({ title, emoji }: { title: string; emoji: string }) {
-  const lines = ['Writing your pitch…', 'Setting your prices…', 'Drafting your flyer…', 'Running the safety check…']
+/**
+ * The generation state.
+ *
+ * A determinate build rather than a shimmer: the reader can see which steps are
+ * done, which is running, and how much is left. Under prefers-reduced-motion
+ * the spinner stops animating but the sequence and progress still read.
+ */
+function BuildingState({
+  title,
+  emoji,
+  step,
+}: {
+  title: string
+  emoji: string
+  step: number
+}) {
+  const pct = Math.round((step / BUILD_STEPS.length) * 100)
   return (
-    <div className="grid min-h-[60vh] place-items-center px-8 text-center">
-      <div>
-        <div className="mx-auto grid h-20 w-20 animate-pulse place-items-center rounded-xl3 bg-brand-grad text-4xl shadow-glow">
+    <div className="flex min-h-[70vh] flex-col justify-center px-5 py-8">
+      <div className="flex items-center gap-3">
+        <span
+          className="grid h-11 w-11 shrink-0 place-items-center rounded-md bg-ink-900 text-title"
+          aria-hidden
+        >
           {emoji}
+        </span>
+        <div className="min-w-0">
+          <h1 className="font-display text-title font-bold text-ink-900">Building your kit</h1>
+          <p className="truncate text-sm text-ink-500">{title}</p>
         </div>
-        <h2 className="mt-5 text-xl font-extrabold text-ink-900">Bandr is doing the hard part</h2>
-        <p className="mt-1 text-sm text-ink-700/60">Building your kit for {title}</p>
-        <ul className="mx-auto mt-5 max-w-xs space-y-2 text-left">
-          {lines.map((l, i) => (
-            <li
-              key={i}
-              className="flex items-center gap-2 rounded-xl2 bg-paper px-3 py-2 text-sm font-semibold text-ink-700 shadow-soft"
-              style={{ animation: `pop-in 0.4s ${i * 0.18}s both` }}
-            >
-              <span className="grid h-5 w-5 place-items-center rounded-full bg-lime-grad text-lime-ink">
-                <CheckIcon size={12} />
-              </span>
-              {l}
-            </li>
-          ))}
-        </ul>
       </div>
+
+      {/* determinate progress — not an indefinite shimmer */}
+      <div
+        className="mt-6 h-1.5 w-full overflow-hidden rounded-pill bg-ink-200"
+        role="progressbar"
+        aria-valuenow={pct}
+        aria-valuemin={0}
+        aria-valuemax={100}
+        aria-label="Launch Kit build progress"
+      >
+        <div
+          className="h-full origin-left rounded-pill bg-brand-600 transition-transform ease-out motion-reduce:transition-none"
+          style={{ width: '100%', transform: `scaleX(${step / BUILD_STEPS.length})`, transitionDuration: `${STEP_MS}ms` }}
+        />
+      </div>
+
+      <ol className="mt-6 space-y-1">
+        {BUILD_STEPS.map((label, i) => {
+          const done = i < step
+          const active = i === step
+          return (
+            <li
+              key={label}
+              className={`flex items-center gap-3 rounded-md px-3 py-2.5 transition-colors duration-fast ${
+                active ? 'bg-surface shadow-e1' : ''
+              }`}
+            >
+              <span
+                className={`grid h-5 w-5 shrink-0 place-items-center rounded-full border transition-colors duration-fast ${
+                  done
+                    ? 'border-brand-600 bg-brand-600 text-white'
+                    : active
+                      ? 'border-brand-600 text-brand-600'
+                      : 'border-ink-300 text-transparent'
+                }`}
+              >
+                {done ? (
+                  <CheckIcon size={12} aria-hidden />
+                ) : active ? (
+                  <span className="h-1.5 w-1.5 animate-pulse rounded-full bg-brand-600 motion-reduce:animate-none" />
+                ) : null}
+              </span>
+              <span
+                className={`text-sm ${
+                  done ? 'text-ink-500' : active ? 'font-semibold text-ink-900' : 'text-ink-400'
+                }`}
+              >
+                {label}
+              </span>
+            </li>
+          )
+        })}
+      </ol>
+
+      <p aria-live="polite" className="sr-only">
+        {step < BUILD_STEPS.length ? BUILD_STEPS[step] : 'Launch kit ready'}
+      </p>
     </div>
   )
 }
@@ -228,12 +315,12 @@ function GeneratingState({ title, emoji }: { title: string; emoji: string }) {
 function KitBlock({ n, title, children }: { n: number; title: string; children: ReactNode }) {
   return (
     <section>
-      <h3 className="mb-2 flex items-center gap-2 text-[15px] font-extrabold text-ink-900">
-        <span className="grid h-6 w-6 place-items-center rounded-full bg-ink-900 text-[11px] font-bold text-white">
-          {n}
+      <h2 className="mb-3 flex items-center gap-2.5">
+        <span className="font-display text-label font-semibold tabular text-ink-500">
+          {String(n).padStart(2, '0')}
         </span>
-        {title}
-      </h3>
+        <span className="text-subtitle font-semibold text-ink-900">{title}</span>
+      </h2>
       {children}
     </section>
   )
@@ -243,10 +330,14 @@ function CheckList({ items }: { items: string[] }) {
   return (
     <ul className="space-y-1.5">
       {items.map((item, i) => (
-        <li key={i} className="flex items-center gap-2 rounded-xl2 bg-paper px-3 py-2 text-sm text-ink-800 shadow-soft">
-          <span className="grid h-5 w-5 place-items-center rounded-full border-2 border-ink-900/15 text-transparent">
-            <CheckIcon size={12} />
-          </span>
+        <li
+          key={i}
+          className="flex items-center gap-2.5 rounded-md border border-ink-200 bg-surface px-3 py-2.5 text-sm text-ink-800"
+        >
+          <span
+            className="h-4 w-4 shrink-0 rounded-[5px] border border-ink-300 bg-paper"
+            aria-hidden
+          />
           {item}
         </li>
       ))}
@@ -267,31 +358,26 @@ function EarningTracker({
   const quick = [5, 10, 15, 20]
 
   return (
-    <div className="rounded-xl3 bg-lime-500/[0.08] p-4">
-      <div className="flex items-center justify-between">
-        <div className="flex items-center gap-2">
-          <span className="grid h-9 w-9 place-items-center rounded-full bg-lime-grad text-lime-ink">
-            <CoinIcon size={18} />
-          </span>
-          <div>
-            <p className="text-xs font-semibold text-ink-700/60">Earned on this move</p>
-            <p className="text-xl font-extrabold text-lime-ink">${earned}</p>
-          </div>
-        </div>
+    <div className="rounded-lg border border-ink-200 bg-surface p-4">
+      <div className="flex items-baseline justify-between gap-3">
+        <span className="eyebrow">Earned on this move</span>
+        <span className="font-display text-title font-bold tabular text-ink-900">${earned}</span>
       </div>
+
       <div className="mt-3 flex flex-wrap gap-2">
         {quick.map((q) => (
           <button
             key={q}
             onClick={() => onLog(q)}
-            className="pill h-9 gap-1 bg-paper px-3 text-sm font-bold text-lime-ink shadow-soft active:scale-95"
+            className="pill h-9 gap-1 border border-ink-300 bg-surface px-3 text-label font-semibold tabular text-ink-800 transition-colors duration-fast hover:border-ink-400 hover:bg-ink-100 active:bg-ink-200"
           >
-            <PlusIcon size={14} />${q}
+            <PlusIcon size={13} aria-hidden />${q}
           </button>
         ))}
       </div>
+
       <form
-        className="mt-2 flex gap-2"
+        className="mt-2.5 flex gap-2"
         onSubmit={(e) => {
           e.preventDefault()
           const n = parseFloat(amount)
@@ -302,14 +388,18 @@ function EarningTracker({
         }}
         key={moveId}
       >
+        <label htmlFor="custom-amount" className="sr-only">
+          Custom amount in dollars
+        </label>
         <input
+          id="custom-amount"
           inputMode="numeric"
           value={amount}
           onChange={(e) => setAmount(e.target.value.replace(/[^0-9.]/g, ''))}
-          placeholder="Custom $"
-          className="h-10 flex-1 rounded-pill border-2 border-ink-900/10 bg-paper px-4 text-sm font-semibold outline-none focus:border-lime-500"
+          placeholder="Other amount"
+          className="input h-9 flex-1 !py-0 text-sm"
         />
-        <Button variant="lime" size="sm" type="submit" disabled={!amount}>
+        <Button variant="primary" size="sm" type="submit" disabled={!amount}>
           Log it
         </Button>
       </form>

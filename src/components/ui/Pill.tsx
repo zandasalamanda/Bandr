@@ -5,14 +5,20 @@ interface PillProps extends ButtonHTMLAttributes<HTMLButtonElement> {
   children: ReactNode
 }
 
-/** A selectable chip/pill used in filters and the quiz. */
+/**
+ * A selectable chip used for filters and multi-select answers.
+ * `aria-pressed` carries the selected state to assistive tech — colour alone
+ * never communicates selection.
+ */
 export function Pill({ active, children, className = '', ...rest }: PillProps) {
   return (
     <button
-      className={`pill h-9 px-4 text-sm whitespace-nowrap border ${
+      type="button"
+      aria-pressed={active}
+      className={`pill h-9 whitespace-nowrap border px-3.5 text-label font-medium ${
         active
-          ? 'bg-ink-900 text-white border-ink-900 shadow-soft'
-          : 'bg-paper text-ink-700 border-ink-900/10 hover:border-grape-400'
+          ? 'border-ink-900 bg-ink-900 text-white'
+          : 'border-ink-300 bg-surface text-ink-700 hover:border-ink-400 hover:bg-ink-100 active:bg-ink-200'
       } ${className}`}
       {...rest}
     >

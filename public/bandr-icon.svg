@@ -1,12 +1,30 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512" width="512" height="512">
-  <defs>
-    <linearGradient id="bg" x1="0" y1="0" x2="1" y2="1">
-      <stop offset="0" stop-color="#7c5cff"/>
-      <stop offset="0.5" stop-color="#5b3df0"/>
-      <stop offset="1" stop-color="#28e07a"/>
-    </linearGradient>
-  </defs>
-  <rect width="512" height="512" rx="120" fill="url(#bg)"/>
-  <path d="M170 130h95c52 0 88 28 88 74 0 28-15 49-40 60 32 9 52 33 52 67 0 49-39 81-97 81H170V130zm84 102c19 0 31-10 31-27s-12-26-31-26h-31v53h31zm6 148c22 0 35-11 35-30 0-18-13-29-35-29h-37v59h37z" fill="#ffffff"/>
-  <circle cx="356" cy="150" r="26" fill="#ffb020"/>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512" width="512" height="512" role="img" aria-label="Bandr">
+  <!--
+    Bandr app icon — "any" purpose (browser tab, bookmarks, desktop).
+
+    An ink stamp with a geometric B sitting on the Move Score gauge: the two
+    things the product is built from. One flat brand green on ink — no
+    gradients — so it survives being rendered at 16px and prints in one colour.
+
+    The gauge rule is exactly the width of the B so the lockup optically
+    centres. See bandr-icon-maskable.svg for the padded maskable variant.
+  -->
+  <rect width="512" height="512" rx="112" fill="#0E1412"/>
+
+  <!-- mark scaled to fill the tile; centred about (256,256) -->
+  <g transform="translate(256 256) scale(1.24) translate(-256 -256)">
+    <g transform="translate(16 0)">
+      <!-- B — outer silhouette with both counters punched out -->
+      <path
+        fill="#3DC489"
+        fill-rule="evenodd"
+        d="M148 120 H258 A55 55 0 0 1 258 230 H272 A61 61 0 0 1 272 352 H148 Z
+           M192 164 H250 A22 22 0 0 1 250 208 H192 Z
+           M192 252 H256 A28 28 0 0 1 256 308 H192 Z"/>
+
+      <!-- Move Score gauge: track + fill -->
+      <rect x="148" y="378" width="185" height="14" rx="7" fill="#3DC489" opacity="0.3"/>
+      <rect x="148" y="378" width="135" height="14" rx="7" fill="#3DC489"/>
+    </g>
+  </g>
 </svg>
