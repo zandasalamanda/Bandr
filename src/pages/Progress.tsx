@@ -1,8 +1,9 @@
 import { useNavigate } from 'react-router-dom'
-import { TabScreen, ScreenHeader } from '../components/Layout'
+import { TabScreen, ScreenHeader, EmptyState } from '../components/Layout'
 import { Button } from '../components/ui/Button'
 import { Chip } from '../components/ui/Badge'
 import { ProgressBar } from '../components/ui/ProgressBar'
+import { MovesIcon } from '../components/icons'
 import { useApp } from '../context/AppContext'
 import { MOVE_BY_ID } from '../data/moves'
 import { BADGES } from '../data/badges'
@@ -29,89 +30,122 @@ export function Progress() {
 
   return (
     <TabScreen>
-      <ScreenHeader title="Progress" subtitle="Your moves, money & milestones" />
+      <ScreenHeader title="Progress" subtitle="Your moves, money and milestones" />
 
-      <div className="space-y-5 px-5">
-        {/* money cards */}
-        <div className="grid grid-cols-2 gap-3">
-          <div className="rounded-xl3 bg-lime-grad p-4 text-lime-ink shadow-limeglow">
-            <p className="text-xs font-bold uppercase tracking-wide opacity-70">Actually earned</p>
-            <p className="mt-1 text-3xl font-extrabold">${totalEarned}</p>
+      <div className="space-y-8 px-5 pt-5">
+        {/* money */}
+        <section aria-labelledby="money-heading">
+          <h2 id="money-heading" className="eyebrow mb-3">
+            Money
+          </h2>
+          <div className="grid grid-cols-2 gap-3">
+            <div className="rounded-lg bg-ink-900 p-4 text-white">
+              <p className="text-micro font-semibold uppercase text-brand-300">Earned</p>
+              <p className="mt-1.5 font-display text-score font-bold tabular">${totalEarned}</p>
+            </div>
+            <div className="card p-4">
+              <p className="eyebrow">Monthly potential</p>
+              <p className="mt-1.5 font-display text-score font-bold tabular text-ink-900">
+                ${potentialEarnings}
+              </p>
+            </div>
           </div>
-          <div className="rounded-xl3 bg-grape-grad p-4 text-white shadow-glow">
-            <p className="text-xs font-bold uppercase tracking-wide opacity-80">Monthly potential</p>
-            <p className="mt-1 text-3xl font-extrabold">${potentialEarnings}</p>
-          </div>
-        </div>
+        </section>
 
         {/* first dollar */}
-        <div className="rounded-xl3 bg-paper p-4 shadow-soft">
-          <div className="flex items-center justify-between">
-            <h3 className="text-sm font-extrabold text-ink-900">First Dollar goal</h3>
-            <span className="text-sm font-bold text-lime-ink">${totalEarned} / ${FIRST_DOLLAR_GOAL}</span>
+        <section aria-labelledby="fd-heading">
+          <h2 id="fd-heading" className="eyebrow mb-3">
+            First dollar goal
+          </h2>
+          <div className="card p-4">
+            <div className="flex items-baseline justify-between gap-3">
+              <p className="text-sm text-ink-600">Earn your first $20</p>
+              <p className="font-display text-subtitle font-bold tabular text-ink-900">
+                ${totalEarned}
+                <span className="text-label font-medium text-ink-500"> / ${FIRST_DOLLAR_GOAL}</span>
+              </p>
+            </div>
+            <ProgressBar
+              value={firstDollarPct}
+              className="mt-3"
+              label={`$${totalEarned} of $${FIRST_DOLLAR_GOAL} earned`}
+            />
+            {totalEarned === 0 && (
+              <p className="mt-2.5 text-label text-ink-500">
+                Log earnings from any Launch Kit to hit this milestone.
+              </p>
+            )}
           </div>
-          <ProgressBar value={firstDollarPct} tone="lime" className="mt-2.5" />
-          {totalEarned === 0 && (
-            <p className="mt-2 text-xs text-ink-700/60">
-              Log your first earnings from any Launch Kit to hit this milestone.
-            </p>
-          )}
-        </div>
+        </section>
 
-        {/* status overview */}
-        <div className="grid grid-cols-3 gap-2.5">
-          <StatBox label="Saved" value={tracked.length} emoji="🔖" />
-          <StatBox label="Started" value={startedPlus} emoji="🚀" />
-          <StatBox label="Completed" value={counts.completed + counts.repeat} emoji="✅" />
-        </div>
+        {/* counts */}
+        <section aria-labelledby="counts-heading">
+          <h2 id="counts-heading" className="eyebrow mb-3">
+            Activity
+          </h2>
+          <dl className="grid grid-cols-3 gap-px overflow-hidden rounded-lg border border-ink-200 bg-ink-200">
+            <StatBox label="Saved" value={tracked.length} />
+            <StatBox label="Started" value={startedPlus} />
+            <StatBox label="Completed" value={counts.completed + counts.repeat} />
+          </dl>
+        </section>
 
         {/* badges */}
-        <section>
-          <h2 className="mb-2.5 flex items-center gap-2 text-lg font-extrabold text-ink-900">
-            🏅 Badges
-            <span className="text-sm font-semibold text-ink-700/50">
-              {badges.length}/{BADGES.length}
+        <section aria-labelledby="badges-heading">
+          <div className="mb-3 flex items-baseline justify-between">
+            <h2 id="badges-heading" className="eyebrow">
+              Milestones
+            </h2>
+            <span className="text-label font-medium tabular text-ink-500">
+              {badges.length} of {BADGES.length}
             </span>
-          </h2>
-          <div className="grid grid-cols-4 gap-2.5">
+          </div>
+          <ul className="grid grid-cols-4 gap-2">
             {BADGES.map((b) => {
               const earned = badges.includes(b.id)
               return (
-                <div
+                <li
                   key={b.id}
                   title={b.description}
-                  className={`flex flex-col items-center gap-1 rounded-xl3 p-2.5 text-center ${
-                    earned ? 'bg-sun-500/15' : 'bg-ink-900/[0.04]'
+                  className={`flex flex-col items-center gap-1.5 rounded-md border px-1.5 py-3 text-center ${
+                    earned ? 'border-brand-200 bg-brand-50' : 'border-ink-200 bg-surface'
                   }`}
                 >
-                  <span className={`text-2xl ${earned ? '' : 'grayscale opacity-30'}`}>{b.emoji}</span>
+                  <span className={`text-subtitle ${earned ? '' : 'opacity-25 grayscale'}`} aria-hidden>
+                    {b.emoji}
+                  </span>
                   <span
-                    className={`text-[9px] font-bold leading-tight ${
-                      earned ? 'text-[#7a4d00]' : 'text-ink-700/40'
+                    className={`text-[10px] font-semibold leading-tight ${
+                      earned ? 'text-brand-700' : 'text-ink-500'
                     }`}
                   >
                     {b.title}
                   </span>
-                </div>
+                  <span className="sr-only">{earned ? 'Earned' : 'Not earned yet'}</span>
+                </li>
               )
             })}
-          </div>
+          </ul>
         </section>
 
         {/* tracked moves */}
-        <section className="pb-2">
-          <h2 className="mb-2.5 text-lg font-extrabold text-ink-900">Your moves</h2>
+        <section className="pb-2" aria-labelledby="tracked-heading">
+          <h2 id="tracked-heading" className="eyebrow mb-3">
+            Your moves
+          </h2>
           {tracked.length === 0 ? (
-            <div className="rounded-xl3 bg-paper p-8 text-center shadow-soft">
-              <p className="text-4xl">📭</p>
-              <p className="mt-2 font-bold text-ink-900">No moves yet</p>
-              <p className="text-sm text-ink-700/60">Save a move to start tracking it here.</p>
-              <Button variant="primary" className="mt-4" onClick={() => navigate('/moves')}>
-                Browse moves
-              </Button>
-            </div>
+            <EmptyState
+              icon={<MovesIcon size={22} />}
+              title="Nothing tracked yet"
+              body="Save a move and it shows up here so you can follow it from saved to paid."
+              action={
+                <Button variant="primary" onClick={() => navigate('/moves')}>
+                  Browse moves
+                </Button>
+              }
+            />
           ) : (
-            <div className="space-y-3">
+            <ul className="space-y-3">
               {[...tracked]
                 .sort((a, b) => b.updatedAt - a.updatedAt)
                 .map((t) => {
@@ -119,45 +153,50 @@ export function Progress() {
                   if (!move) return null
                   const meta = STATUS_META[t.status]
                   return (
-                    <div key={t.moveId} className="rounded-xl3 bg-paper p-4 shadow-soft">
+                    <li key={t.moveId} className="card p-4">
                       <div className="flex items-start gap-3">
-                        <span className="text-2xl">{move.emoji}</span>
+                        <span className="text-title leading-none" aria-hidden>
+                          {move.emoji}
+                        </span>
                         <div className="min-w-0 flex-1">
                           <button
                             onClick={() => navigate(`/move/${move.id}`)}
-                            className="block text-left font-bold leading-tight text-ink-900"
+                            className="-my-2 block py-2 text-left text-sm font-semibold leading-snug text-ink-900 hover:underline"
                           >
                             {move.title}
                           </button>
-                          <div className="mt-1 flex flex-wrap items-center gap-1.5">
-                            <Chip tone={meta.tone}>
-                              {meta.emoji} {meta.label}
-                            </Chip>
-                            {t.earned > 0 && <Chip tone="lime">${t.earned} earned</Chip>}
-                            {t.kitBuilt && <Chip tone="grape">🧰 Kit built</Chip>}
+                          <div className="mt-1.5 flex flex-wrap items-center gap-1.5">
+                            <Chip tone={meta.tone}>{meta.label}</Chip>
+                            {t.earned > 0 && <Chip tone="brand">${t.earned} earned</Chip>}
+                            {t.kitBuilt && <Chip tone="neutral">Kit built</Chip>}
                           </div>
                         </div>
                       </div>
+
                       {/* status stepper */}
-                      <div className="mt-3 flex flex-wrap gap-1.5">
-                        {STATUS_ORDER.map((s) => (
-                          <button
-                            key={s}
-                            onClick={() => setStatus(t.moveId, s)}
-                            className={`pill h-7 px-2.5 text-[11px] ${
-                              t.status === s
-                                ? 'bg-ink-900 text-white'
-                                : 'bg-ink-900/[0.05] text-ink-700/70'
-                            }`}
-                          >
-                            {STATUS_META[s].label}
-                          </button>
-                        ))}
-                      </div>
-                    </div>
+                      <fieldset className="mt-3 border-t border-ink-200 pt-3">
+                        <legend className="sr-only">Status for {move.title}</legend>
+                        <div className="flex flex-wrap gap-1.5">
+                          {STATUS_ORDER.map((s) => (
+                            <button
+                              key={s}
+                              onClick={() => setStatus(t.moveId, s)}
+                              aria-pressed={t.status === s}
+                              className={`pill h-7 px-2.5 text-[11px] font-medium transition-colors duration-fast ${
+                                t.status === s
+                                  ? 'bg-ink-900 text-white'
+                                  : 'bg-ink-100 text-ink-600 hover:bg-ink-200'
+                              }`}
+                            >
+                              {STATUS_META[s].label}
+                            </button>
+                          ))}
+                        </div>
+                      </fieldset>
+                    </li>
                   )
                 })}
-            </div>
+            </ul>
           )}
         </section>
       </div>
@@ -165,12 +204,11 @@ export function Progress() {
   )
 }
 
-function StatBox({ label, value, emoji }: { label: string; value: number; emoji: string }) {
+function StatBox({ label, value }: { label: string; value: number }) {
   return (
-    <div className="rounded-xl3 bg-paper p-3.5 text-center shadow-soft">
-      <div className="text-xl">{emoji}</div>
-      <div className="text-2xl font-extrabold text-ink-900">{value}</div>
-      <div className="text-[11px] font-semibold uppercase tracking-wide text-ink-700/45">{label}</div>
+    <div className="bg-surface px-3 py-3.5 text-center">
+      <dd className="font-display text-title font-bold tabular text-ink-900">{value}</dd>
+      <dt className="eyebrow mt-0.5">{label}</dt>
     </div>
   )
 }

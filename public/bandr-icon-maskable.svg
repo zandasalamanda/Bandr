@@ -1,0 +1,25 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512" width="512" height="512" role="img" aria-label="Bandr">
+  <!--
+    Bandr app icon — "maskable" purpose (Android/PWA home screen).
+
+    Identical mark to bandr-icon.svg, but held inside the maskable safe zone:
+    a circle of radius 205 (40% of 512) around the centre. The furthest corner
+    of the mark is ~165 from centre, so circular, squircle and rounded-square
+    masks all crop the ink field only, never the letterform or the gauge.
+  -->
+  <rect width="512" height="512" rx="112" fill="#0E1412"/>
+
+  <g transform="translate(16 0)">
+    <!-- B — outer silhouette with both counters punched out -->
+    <path
+      fill="#3DC489"
+      fill-rule="evenodd"
+      d="M148 120 H258 A55 55 0 0 1 258 230 H272 A61 61 0 0 1 272 352 H148 Z
+         M192 164 H250 A22 22 0 0 1 250 208 H192 Z
+         M192 252 H256 A28 28 0 0 1 256 308 H192 Z"/>
+
+    <!-- Move Score gauge: track + fill -->
+    <rect x="148" y="378" width="185" height="14" rx="7" fill="#3DC489" opacity="0.3"/>
+    <rect x="148" y="378" width="135" height="14" rx="7" fill="#3DC489"/>
+  </g>
+</svg>

@@ -1,7 +1,8 @@
 import { useMemo, useState } from 'react'
-import { TabScreen, ScreenHeader } from '../components/Layout'
+import { TabScreen, ScreenHeader, EmptyState } from '../components/Layout'
 import { MoveCard } from '../components/MoveCard'
 import { Pill } from '../components/ui/Pill'
+import { MovesIcon } from '../components/icons'
 import { useApp } from '../context/AppContext'
 import { rankMoves, applyFilter, FILTERS, type MoveFilter } from '../lib/recommend'
 
@@ -16,13 +17,18 @@ export function Moves() {
 
   if (!profile) return null
 
+  const activeLabel = FILTERS.find((f) => f.value === filter)?.label ?? 'All moves'
+
   return (
     <TabScreen>
-      <ScreenHeader title="Money moves" subtitle={`${visible.length} matched & ranked for you`} />
+      <ScreenHeader
+        title="All moves"
+        subtitle={`${visible.length} ranked by fit to your profile`}
+      />
 
       {/* filter chips */}
-      <div className="sticky top-[68px] z-10 bg-cream/85 backdrop-blur-xl">
-        <div className="no-scrollbar flex gap-2 overflow-x-auto px-5 pb-3">
+      <div className="sticky top-[86px] z-10 border-b border-ink-200/70 bg-paper/85 backdrop-blur-xl">
+        <div className="no-scrollbar flex gap-2 overflow-x-auto px-5 py-3">
           {FILTERS.map((f) => (
             <Pill key={f.value} active={filter === f.value} onClick={() => setFilter(f.value)}>
               {f.label}
@@ -31,19 +37,32 @@ export function Moves() {
         </div>
       </div>
 
-      <div className="space-y-4 px-5 pt-1">
-        <p className="text-xs font-semibold text-ink-700/50">
-          Ranked by fit to your profile · template-based recommendations
-        </p>
+      <div className="space-y-4 px-5 pt-4">
+        {/* keeps the heading order h1 → h2 → h3 for the card titles below */}
+        <h2 className="sr-only">{activeLabel}, ranked by fit</h2>
         {visible.length === 0 ? (
-          <div className="rounded-xl3 bg-paper p-8 text-center shadow-soft">
-            <p className="text-4xl">🔍</p>
-            <p className="mt-2 font-bold text-ink-900">No moves match this filter</p>
-            <p className="text-sm text-ink-700/60">Try a different filter to see more ideas.</p>
-          </div>
+          <EmptyState
+            icon={<MovesIcon size={22} />}
+            title={`No moves match “${activeLabel}”`}
+            body="Your profile rules this group out for now. Try another filter, or widen your skills in Profile."
+            action={
+              <button
+                onClick={() => setFilter('all')}
+                className="-my-2 py-2 text-label font-semibold text-brand-700 hover:underline"
+              >
+                Show all moves
+              </button>
+            }
+          />
         ) : (
-          visible.map((s, i) => <MoveCard key={s.move.id} scored={s} rank={filter === 'all' ? i + 1 : undefined} />)
+          visible.map((s, i) => (
+            <MoveCard key={s.move.id} scored={s} rank={filter === 'all' ? i + 1 : undefined} />
+          ))
         )}
+
+        <p className="pb-2 pt-1 text-label text-ink-500">
+          Ranked by a transparent rule engine — no listings, no ads.
+        </p>
       </div>
     </TabScreen>
   )

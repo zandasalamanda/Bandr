@@ -11,39 +11,40 @@ export function ParentMode() {
   return (
     <PlainScreen>
       {/* hero */}
-      <div className="bg-night-grad px-5 pt-safe pb-6 text-white">
-        <div className="flex items-center justify-between pt-3">
+      <div className="on-ink bg-ink-900 px-5 pt-safe pb-7 text-white">
+        <div className="flex items-center justify-between pt-2">
           <button
             onClick={() => navigate(-1)}
-            className="grid h-9 w-9 place-items-center rounded-full bg-white/12 text-white"
+            className="grid h-9 w-9 place-items-center rounded-full bg-white/10 text-white transition-colors duration-fast hover:bg-white/20"
             aria-label="Back"
           >
-            <ChevronLeft size={20} />
+            <ChevronLeft size={20} aria-hidden />
           </button>
           <Logo size="sm" onDark />
-          <span className="w-9" />
+          <span className="w-9" aria-hidden />
         </div>
-        <div className="mt-6">
-          <span className="grid h-12 w-12 place-items-center rounded-xl3 bg-lime-grad text-lime-ink shadow-limeglow">
-            <ShieldIcon size={26} />
+        <div className="mt-8">
+          <span className="grid h-11 w-11 place-items-center rounded-md bg-brand-500 text-brand-900">
+            <ShieldIcon size={24} aria-hidden />
           </span>
-          <h1 className="mt-3 text-[28px] font-extrabold leading-tight">Parent Mode</h1>
-          <p className="mt-2 text-[15px] leading-relaxed text-white/80">
-            How Bandr works, and how you can keep your teen safe while they earn.
+          <h1 className="mt-4 font-display text-display font-bold leading-tight">Parent mode</h1>
+          <p className="mt-2 text-base text-ink-200">
+            How Bandr works, and how to keep your teen safe while they earn.
           </p>
         </div>
       </div>
 
-      <div className="space-y-5 px-5 py-5">
-        <Block title="What Bandr is" emoji="💡">
-          <p className="text-sm leading-relaxed text-ink-800">
-            Bandr gives teens <b>realistic ideas</b> for earning money, plus a ready-made plan for each
-            one — a pitch, prices, a flyer, and a safety check. Bandr does <i>not</i> guarantee jobs or
-            income, and these are template-based suggestions, not live listings or offers.
+      <div className="space-y-4 px-5 py-6">
+        <Block title="What Bandr is">
+          <p className="text-sm leading-relaxed text-ink-700">
+            Bandr gives teens <b className="font-semibold text-ink-900">realistic ideas</b> for
+            earning money, plus a ready-made plan for each one — a pitch, prices, a flyer, and a
+            safety check. Bandr does <i>not</i> guarantee jobs or income, and these are
+            template-based suggestions, not live listings or offers.
           </p>
         </Block>
 
-        <Block title="Built-in safety rules" emoji="🛡️">
+        <Block title="Built-in safety rules">
           <Rules
             items={[
               'We only ask for a ZIP code or town — never an exact address.',
@@ -56,7 +57,7 @@ export function ParentMode() {
           />
         </Block>
 
-        <Block title="Safety by age group" emoji="🎂">
+        <Block title="Safety by age group">
           <div className="space-y-2.5">
             <AgeRow
               age="Ages 12–13"
@@ -73,7 +74,7 @@ export function ParentMode() {
           </div>
         </Block>
 
-        <Block title="Red flags to avoid" emoji="🚩">
+        <Block title="Red flags to avoid">
           <Rules
             danger
             items={[
@@ -86,7 +87,7 @@ export function ParentMode() {
           />
         </Block>
 
-        <Block title="How to review with your teen" emoji="🤝">
+        <Block title="How to review with your teen">
           <Rules
             items={[
               'Open any move together and read the Safety Check and Parent Checklist.',
@@ -97,10 +98,10 @@ export function ParentMode() {
           />
         </Block>
 
-        <div className="rounded-xl3 bg-lime-500/[0.08] p-4 text-center">
-          <p className="text-sm font-semibold text-ink-800">
-            You can review every launch kit before your teen sends anything. Bandr is a starting point —
-            you’re the safety net.
+        <div className="rounded-lg border border-brand-200 bg-brand-50 p-4">
+          <p className="text-sm font-medium text-ink-800">
+            You can review every launch kit before your teen sends anything. Bandr is a starting
+            point — you’re the safety net.
           </p>
         </div>
 
@@ -112,13 +113,10 @@ export function ParentMode() {
   )
 }
 
-function Block({ title, emoji, children }: { title: string; emoji: string; children: ReactNode }) {
+function Block({ title, children }: { title: string; children: ReactNode }) {
   return (
-    <section className="rounded-xl3 bg-paper p-4 shadow-soft">
-      <h2 className="mb-2 flex items-center gap-2 text-[15px] font-extrabold text-ink-900">
-        <span>{emoji}</span>
-        {title}
-      </h2>
+    <section className="card p-4">
+      <h2 className="mb-2.5 font-display text-subtitle font-semibold text-ink-900">{title}</h2>
       {children}
     </section>
   )
@@ -126,15 +124,15 @@ function Block({ title, emoji, children }: { title: string; emoji: string; child
 
 function Rules({ items, danger }: { items: string[]; danger?: boolean }) {
   return (
-    <ul className="space-y-2">
+    <ul className="space-y-2.5">
       {items.map((item, i) => (
-        <li key={i} className="flex items-start gap-2 text-sm text-ink-800">
+        <li key={i} className="flex items-start gap-2.5 text-sm text-ink-700">
           {danger ? (
-            <span className="mt-0.5 text-red-500">✕</span>
-          ) : (
-            <span className="mt-0.5 grid h-5 w-5 shrink-0 place-items-center rounded-full bg-lime-grad text-lime-ink">
-              <CheckIcon size={12} />
+            <span className="mt-0.5 shrink-0 font-semibold text-danger-600" aria-hidden>
+              ✕
             </span>
+          ) : (
+            <CheckIcon size={16} className="mt-0.5 shrink-0 text-brand-700" aria-hidden />
           )}
           {item}
         </li>
@@ -145,9 +143,9 @@ function Rules({ items, danger }: { items: string[]; danger?: boolean }) {
 
 function AgeRow({ age, text }: { age: string; text: string }) {
   return (
-    <div className="rounded-xl2 bg-cream px-3.5 py-3">
-      <p className="text-sm font-extrabold text-grape-500">{age}</p>
-      <p className="mt-0.5 text-sm text-ink-800">{text}</p>
+    <div className="rounded-md border border-ink-200 bg-paper px-3.5 py-3">
+      <p className="eyebrow text-brand-700">{age}</p>
+      <p className="mt-1 text-sm text-ink-700">{text}</p>
     </div>
   )
 }
